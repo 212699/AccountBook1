@@ -222,27 +222,27 @@ struct AccountBook {
         .justifyContent(FlexAlign.Center);
       } else {
         List() {
-          ForEach(this.records, (item: AccountRecord, index: number) => {
+          Repeat<AccountRecord>(this.records).each((row: RepeatItem<AccountRecord>) => {
             ListItem() {
               Row() {
                 // 类型和金额
                 Column() {
-                  Text(item.type)
+                  Text(row.item.type)
                     .fontSize(16)
-                    .fontColor(item.type === '收入' ? '#008000' : '#FF0000');
-                  Text('¥' + item.amount.toFixed(2))
+                    .fontColor(row.item.type === '收入' ? '#008000' : '#FF0000');
+                  Text('¥' + row.item.amount.toFixed(2))
                     .fontSize(18)
-                    .fontColor(item.type === '收入' ? '#008000' : '#FF0000')
+                    .fontColor(row.item.type === '收入' ? '#008000' : '#FF0000')
                     .margin({ top: 2 });
                 }
                 .width(100)
 
                 // 备注
                 Column() {
-                  Text(item.remark)
+                  Text(row.item.remark)
                     .fontSize(16)
                     .fontColor('#333333');
-                  Text(item.time)
+                  Text(row.item.time)
                     .fontSize(12)
                     .fontColor('#999999')
                     .margin({ top: 2 });
@@ -257,7 +257,10 @@ struct AccountBook {
                   .backgroundColor('#FFEBEE')
                   .fontColor('#FF5722')
                   .onClick(() => {
-                    this.deleteRecord(index);
+                    const index: number | undefined = row.index;
+                    if (index !== undefined) {
+                      this.deleteRecord(index);
+                    }
                   });
               }
               .padding(10)
@@ -267,7 +270,7 @@ struct AccountBook {
               .margin({ bottom: 5 })
               .shadow({ radius: 2, color: '#0000000F', offsetX: 0, offsetY: 1 })
             }
-          }, (item: AccountRecord) => item.time + item.amount + item.type)
+          }).virtualScroll()
         }
         .height(400)
       }
